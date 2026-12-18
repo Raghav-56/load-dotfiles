@@ -6,7 +6,7 @@ Installs 0xProto Nerd Font, including the Mono and Propo variants, for the curre
 
 Linux needs `curl`, `unzip` and `sha256sum`. The installer copies the TTFs to `~/.local/share/fonts/NerdFonts/0xProto` and refreshes that directory's font cache if `fc-cache` is available.
 
-Windows uses Windows PowerShell 5.1. The installer copies the TTFs to `%LOCALAPPDATA%\Microsoft\Windows\Fonts` and registers them under `HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts`. Sign out and back in if a running app cannot see the fonts.
+Windows uses Windows PowerShell 5.1. The installer copies each TTF that is not already there to `%LOCALAPPDATA%\Microsoft\Windows\Fonts` (an installed file stays: Windows keeps fonts open, so it often cannot be replaced) and registers them under `HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts`. Sign out and back in if a running app cannot see the fonts.
 
 ## Install with mise
 

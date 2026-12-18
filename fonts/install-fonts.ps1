@@ -34,9 +34,10 @@ try {
 
     foreach ($font in Get-ChildItem -LiteralPath $extracted -Filter '*.ttf' -File) {
         $target = Join-Path $fontDir $font.Name
-        if (-not (Test-Path -LiteralPath $target -PathType Leaf) -or
-            (Get-Sha256 $font.FullName) -ne (Get-Sha256 $target)) {
-            Copy-Item -LiteralPath $font.FullName -Destination $target -Force
+        # A font file that is already installed stays: Windows keeps installed
+        # fonts open, so it often cannot be replaced, and any 0xProto build works.
+        if (-not (Test-Path -LiteralPath $target -PathType Leaf)) {
+            Copy-Item -LiteralPath $font.FullName -Destination $target
         }
 
         # Match the full names embedded in the v3.4.0 TTFs.

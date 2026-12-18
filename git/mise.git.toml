@@ -1,0 +1,19 @@
+# git component (Linux, macOS, Windows): shared global git defaults.
+# Select it with `env = ["git"]` in ~/.config/mise/miserc.local.toml.
+#
+# Only conservative scalar defaults live here. Identity (user.name, user.email),
+# credential helpers, includes and safe.directory belong to the machine, not
+# to this repository.
+
+[bootstrap.settings.git]
+init.defaultBranch = "main"
+# Refuse a pull that would need a merge or a rebase; say so instead of guessing.
+pull.ff = "only"
+# The first "git push" of a new branch creates the branch on the remote.
+push.autoSetupRemote = true
+# Drop remote-tracking branches that no longer exist on the remote.
+fetch.prune = true
+
+# core.autocrlf is deliberately not set. It should be "true" on Windows and
+# "input" or unset on Linux, and mise cannot vary a git setting by OS inside
+# one file. Git for Windows' installer already sets it; see the README.

@@ -1,0 +1,33 @@
+# Starship prompt, shared by bash and PowerShell.
+# Reference: https://starship.rs/config/
+#
+# This stays close to the defaults. It uses only plain Unicode (no Nerd Font
+# glyphs), so it renders in any terminal font on Linux and Windows.
+
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Wait at most this long (ms) for a module before giving up on it.
+command_timeout = 500
+
+# A blank line between prompts.
+add_newline = true
+
+[character]
+success_symbol = "[>](bold green)"
+error_symbol = "[>](bold red)"
+
+[directory]
+truncation_length = 3
+truncate_to_repo = true
+
+[cmd_duration]
+# Show how long a command took only when it was slow.
+min_time = 3_000
+
+[git_branch]
+# The default symbol is a Nerd Font glyph; show just the branch name.
+symbol = ""
+
+# Quiet the modules that fire on most projects and rarely tell you anything new.
+[package]
+disabled = true

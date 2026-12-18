@@ -1,0 +1,14 @@
+# tmux component (Linux only): the tmux package and one config file.
+# Select it with `env = ["tmux"]` in ~/.config/mise/miserc.local.toml.
+
+[bootstrap.packages]
+# apt, not mise: tmux is a C program that links libevent and ncurses, and no
+# maintained prebuilt binary exists for every Linux CPU. The apt manager only
+# exists on Debian and Ubuntu; elsewhere this line shows as "skipped".
+"apt:tmux" = { os = "linux" }
+
+[dotfiles]
+# tmux 3.2 and newer read ~/.config/tmux/tmux.conf. A link, so editing the
+# source file changes the live config. host.conf and local.conf sit beside it
+# and are not managed.
+"~/.config/tmux/tmux.conf" = { source = "tmux.conf", mode = "symlink", variants = [{ os = "linux" }] }

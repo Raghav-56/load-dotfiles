@@ -1,0 +1,10 @@
+# starship component (Linux, macOS, Windows): the starship binary and one config.
+# Select it with `env = ["starship"]` in ~/.config/mise/miserc.local.toml.
+
+[tools]
+starship = "latest"
+
+[dotfiles]
+# A copy, not a link: it is the same on every OS, starship never rewrites it,
+# and it survives the mise config folder being replaced. Re-apply to refresh.
+"~/.config/starship.toml" = { source = "starship.toml", mode = "copy" }

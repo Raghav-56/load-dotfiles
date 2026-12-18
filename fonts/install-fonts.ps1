@@ -1,4 +1,16 @@
 $ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+
+function Get-Sha256([string]$Path) {
+    $stream = [IO.File]::OpenRead($Path)
+    $sha256 = [Security.Cryptography.SHA256]::Create()
+    try {
+        [BitConverter]::ToString($sha256.ComputeHash($stream)).Replace("-", "")
+    } finally {
+        $sha256.Dispose()
+        $stream.Dispose()
+    }
+}
 
 $workDir = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $workDir | Out-Null
@@ -7,11 +19,11 @@ try {
     $url = 'https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/0xProto.zip'
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive
     $expected = (Get-Content -LiteralPath (Join-Path $PSScriptRoot '0xProto.zip.sha256')) -split '\s+'
-    if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected[0]) {
+    if ((Get-Sha256 $archive) -ne $expected[0]) {
         throw 'SHA-256 mismatch for 0xProto.zip'
     }
     $extracted = Join-Path $workDir 'fonts'
-    Expand-Archive -LiteralPath $archive -DestinationPath $extracted
+    [IO.Compression.ZipFile]::ExtractToDirectory($archive, $extracted)
 
     $fontDir = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
     $fontKey = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
@@ -23,7 +35,7 @@ try {
     foreach ($font in Get-ChildItem -LiteralPath $extracted -Filter '*.ttf' -File) {
         $target = Join-Path $fontDir $font.Name
         if (-not (Test-Path -LiteralPath $target -PathType Leaf) -or
-            (Get-FileHash -LiteralPath $font.FullName).Hash -ne (Get-FileHash -LiteralPath $target).Hash) {
+            (Get-Sha256 $font.FullName) -ne (Get-Sha256 $target)) {
             Copy-Item -LiteralPath $font.FullName -Destination $target -Force
         }
 

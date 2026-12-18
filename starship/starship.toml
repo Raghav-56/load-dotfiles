@@ -5,3 +5,12 @@
 # The default git branch symbol is a Powerline glyph, so the terminal font needs it.
 
 "$schema" = 'https://starship.rs/config-schema.json'
+
+# Carried over from the Windows laptop's own config. Windows file and process
+# calls are slow, so allow more time before a scan or module gives up.
+scan_timeout = 100
+command_timeout = 2000
+
+# Its detection misfires on unrelated projects; Scala isn't used here.
+[scala]
+disabled = true

@@ -1,6 +1,6 @@
 # starship
 
-Installs the [starship](https://starship.rs) prompt and deploys one `starship.toml` to `~/.config/starship.toml`. Both bash and PowerShell read that file, so the prompt looks the same everywhere. The file keeps starship's defaults, so it is the place to customize later. The default git branch symbol needs a font with Powerline glyphs, which Windows Terminal's Cascadia fonts include.
+Installs the [starship](https://starship.rs) prompt and deploys one `starship.toml` to `~/.config/starship.toml`. Both bash and PowerShell read that file, so the prompt looks the same everywhere. The file keeps starship's defaults plus the laptop's own tweaks (longer scan and command timeouts, Scala module off), and is the place to customize later. The default git branch symbol needs a font with Powerline glyphs, which Windows Terminal's Cascadia fonts include.
 
 The shells start starship themselves: the `bash` and `powershell` components call `starship init` when the command exists. This component only provides the binary and the config.
 

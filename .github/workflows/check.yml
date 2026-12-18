@@ -1,0 +1,124 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  MISE_VERSION: "2026.12.10"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: shellcheck
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+          find . -path ./.git -prune -o \( -name '*.bash' -o -name '*.sh' \) -print0 \
+            | xargs -0 shellcheck -s bash
+
+      - name: TOML parses
+        run: |
+          python3 -I - <<'PY'
+          import pathlib, tomllib
+          files = sorted(p for p in pathlib.Path(".").rglob("*.toml") if ".git" not in p.parts)
+          for p in files:
+              tomllib.loads(p.read_text(encoding="utf-8"))
+              print("ok", p)
+          PY
+
+  dry-run-linux:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [bash, powershell, starship, tmux, git]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install mise
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/mise.tar.gz" \
+            "https://github.com/jdx/mise/releases/download/v${MISE_VERSION}/mise-v${MISE_VERSION}-linux-x64.tar.gz"
+          tar -xzf "$RUNNER_TEMP/mise.tar.gz" -C "$RUNNER_TEMP"
+          sudo install "$RUNNER_TEMP/mise/bin/mise" /usr/local/bin/mise
+          mise --version
+
+      - name: mise bootstrap --dry-run in a temporary home
+        run: |
+          T="$(mktemp -d)"
+          export HOME="$T" MISE_CONFIG_DIR="$T/.config/mise" MISE_DATA_DIR="$T/.local/share/mise" \
+            MISE_CACHE_DIR="$T/.cache/mise" MISE_STATE_DIR="$T/.local/state/mise" MISE_YES=1
+          mkdir -p "$MISE_CONFIG_DIR/conf.d"
+          cp -r "$GITHUB_WORKSPACE/${{ matrix.component }}" "$MISE_CONFIG_DIR/conf.d/${{ matrix.component }}"
+          printf 'env = ["%s"]\n' "${{ matrix.component }}" > "$MISE_CONFIG_DIR/miserc.local.toml"
+          cd "$T"
+          mise config
+          mise bootstrap --dry-run
+
+  dry-run-windows:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        component: [powershell, starship, git]
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install mise
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'mise.zip'
+          Invoke-WebRequest -Uri "https://github.com/jdx/mise/releases/download/v$env:MISE_VERSION/mise-v$env:MISE_VERSION-windows-x64.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $env:RUNNER_TEMP 'mise/bin')
+
+      - name: mise bootstrap --dry-run in a temporary home
+        shell: pwsh
+        run: |
+          mise --version
+          $t = Join-Path $env:RUNNER_TEMP 'home'
+          New-Item -ItemType Directory -Path $t | Out-Null
+          $env:USERPROFILE = $t
+          $env:HOME = $t
+          $env:MISE_CONFIG_DIR = Join-Path $t '.config/mise'
+          $env:MISE_DATA_DIR = Join-Path $t '.local/share/mise'
+          $env:MISE_CACHE_DIR = Join-Path $t '.cache/mise'
+          $env:MISE_STATE_DIR = Join-Path $t '.local/state/mise'
+          $env:MISE_YES = '1'
+          New-Item -ItemType Directory -Path (Join-Path $env:MISE_CONFIG_DIR 'conf.d') -Force | Out-Null
+          Copy-Item -Recurse -Path "${{ github.workspace }}/${{ matrix.component }}" -Destination (Join-Path $env:MISE_CONFIG_DIR 'conf.d/${{ matrix.component }}')
+          Set-Content -Path (Join-Path $env:MISE_CONFIG_DIR 'miserc.local.toml') -Value 'env = ["${{ matrix.component }}"]'
+          Set-Location $t
+          mise config
+          mise bootstrap --dry-run
+
+  powershell-syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Parse every .ps1 in Windows PowerShell 5.1 and PowerShell 7
+        run: |
+          $script = @'
+          $bad = 0
+          Get-ChildItem -Recurse -Filter *.ps1 | ForEach-Object {
+              $errors = $null
+              [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$errors)
+              if ($errors) { $bad++; $errors | ForEach-Object { Write-Output "$($_.Extent.File): $($_.Message)" } }
+              else { Write-Output "ok $($_.FullName)" }
+          }
+          exit $bad
+          '@
+          Set-Content -Path "$env:RUNNER_TEMP/parse.ps1" -Value $script
+          powershell.exe -NoProfile -File "$env:RUNNER_TEMP/parse.ps1"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          pwsh -NoProfile -File "$env:RUNNER_TEMP/parse.ps1"
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+        shell: pwsh

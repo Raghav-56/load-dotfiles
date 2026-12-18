@@ -1,0 +1,7 @@
+# fonts component (Linux, Windows): per-user 0xProto Nerd Font.
+# Select it with `env = ["fonts"]` in ~/.config/mise/miserc.local.toml.
+
+[bootstrap.hooks.post-dotfiles]
+description = "Install 0xProto Nerd Font for the current user"
+run = 'if [ "$(uname -s)" = Linux ]; then sh "{{ config_root }}/install-fonts.sh"; fi'
+run_windows = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{{ config_root }}/install-fonts.ps1"'

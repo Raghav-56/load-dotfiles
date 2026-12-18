@@ -38,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        component: [bash, powershell, starship, tmux, git]
+        component: [bash, powershell, starship, fonts, tmux, git]
     steps:
       - uses: actions/checkout@v7
 
@@ -62,12 +62,17 @@ jobs:
           mise config
           mise bootstrap --dry-run
 
+          if [ "${{ matrix.component }}" = fonts ]; then
+            mise bootstrap
+            test "$(find "$HOME/.local/share/fonts/NerdFonts/0xProto" -name '*.ttf' | wc -l)" -eq 9
+          fi
+
   dry-run-windows:
     runs-on: windows-latest
     strategy:
       fail-fast: false
       matrix:
-        component: [powershell, starship, git]
+        component: [powershell, starship, fonts, git]
     steps:
       - uses: actions/checkout@v7
 
@@ -98,6 +103,21 @@ jobs:
           Set-Location $t
           mise config
           mise bootstrap --dry-run
+
+          if ("${{ matrix.component }}" -eq "fonts") {
+              $env:LOCALAPPDATA = Join-Path $t "AppData/Local"
+              mise bootstrap
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+              $fontDir = Join-Path $env:LOCALAPPDATA "Microsoft/Windows/Fonts"
+              $fonts = @(Get-ChildItem -LiteralPath $fontDir -Filter "*.ttf" -File)
+              if ($fonts.Count -ne 9) { throw "Expected nine TTFs" }
+              $key = Get-Item -LiteralPath "HKCU:/Software/Microsoft/Windows NT/CurrentVersion/Fonts"
+              foreach ($font in $fonts) {
+                  if ($font.FullName -notin @($key.GetValueNames() | ForEach-Object { $key.GetValue($_) })) {
+                      throw "Missing registry entry for $($font.Name)"
+                  }
+              }
+          }
 
   powershell-syntax:
     runs-on: windows-latest

@@ -1,12 +1,13 @@
 # load-dotfiles
 
-Small, separate setup components for a shell, a prompt, tmux and git. Each lives in its own folder with its own README, and each works on its own. Nothing here is specific to one person or one machine.
+Small, separate setup components for a shell, a prompt, fonts, tmux and git. Each lives in its own folder with its own README, and each works on its own. Nothing here is specific to one person or one machine.
 
 | Component | Platforms | What it sets up |
 |---|---|---|
 | [`bash`](bash/) | Linux | PATH in `~/.profile`, and a loader for `~/.bashrc` with aliases, `ghnew`, `clip`, `dict-find` and tool setup |
 | [`powershell`](powershell/) | Windows (PowerShell 7) | The same idea for PowerShell: a loader, eza aliases, `ghnew`, tool setup, one guarded line in `$PROFILE` |
 | [`starship`](starship/) | Linux, macOS, Windows | The `starship` prompt and one `starship.toml` for every shell |
+| [`fonts`](fonts/) | Linux, Windows | Per-user 0xProto Nerd Font |
 | [`tmux`](tmux/) | Linux | tmux and a small `tmux.conf` |
 | [`git`](git/) | Linux, macOS, Windows | A few shared global git defaults |
 

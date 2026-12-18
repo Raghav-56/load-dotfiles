@@ -15,5 +15,15 @@ do
         *) PATH="$_ld_dir${PATH:+:$PATH}" ;;
     esac
 done
+# mise's shims go last: scripts, services and other non-interactive shells then
+# find mise tools, while an interactive shell's `mise activate` still puts the
+# real install folders first.
+_ld_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
+if [ -d "$_ld_dir" ]; then
+    case ":${PATH-}:" in
+        *:"$_ld_dir":*) ;;
+        *) PATH="${PATH:+$PATH:}$_ld_dir" ;;
+    esac
+fi
 export PATH
 unset _ld_dir

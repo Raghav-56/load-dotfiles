@@ -2,7 +2,7 @@
 
 Sets up bash on Linux without replacing your own files. It adds two marked blocks and a small loader.
 
-- `~/.profile` gets a block that sources `~/.config/shell/path.sh`. That file puts the user bin directories in front of `PATH`, once each, if they exist and are not already there: `~/.local/bin`, `~/bin`, `~/.bun/bin`, `~/.cargo/bin`, `~/go/bin` and the system `sbin` directories. It prints nothing. The loader sources it again first, because Ubuntu's `~/.profile` reads `~/.bashrc` before it sets up its own `PATH`, and a login shell would otherwise not find tools in `~/.local/bin`.
+- `~/.profile` gets a block that sources `~/.config/shell/path.sh`. That file puts the user bin directories in front of `PATH`, once each, if they exist and are not already there: `~/.local/bin`, `~/bin`, `~/.bun/bin`, `~/.cargo/bin`, `~/go/bin` and the system `sbin` directories. It also appends mise's shims folder last, so scripts and services find mise tools. It prints nothing. The loader sources it again first, because Ubuntu's `~/.profile` reads `~/.bashrc` before it sets up its own `PATH`, and a login shell would otherwise not find tools in `~/.local/bin`.
 - `~/.bashrc` gets a block that sources `~/.config/shell/loader.bash`.
 - `~/.config/shell/` gets the loader and its files (below).
 

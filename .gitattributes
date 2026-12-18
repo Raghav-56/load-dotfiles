@@ -1,0 +1,2 @@
+# Keep LF everywhere so files copied to a machine are byte-identical to the repo.
+* text=auto eol=lf

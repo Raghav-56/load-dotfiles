@@ -1,0 +1,22 @@
+# bash component (Linux): PATH in ~/.profile, interactive loader in ~/.bashrc.
+# Select it with `env = ["bash"]` in ~/.config/mise/miserc.local.toml.
+
+[dotfiles]
+# One marked block in ~/.profile: PATH only, no output. It sources shell/path.sh
+# (POSIX sh, so it also works when ~/.profile is read by dash).
+"~/.profile/load-dotfiles-path" = { block = '''
+if [ -r "$HOME/.config/shell/path.sh" ]; then
+    . "$HOME/.config/shell/path.sh"
+fi
+''' }
+
+# One marked block in ~/.bashrc: hand over to the loader.
+"~/.bashrc/load-dotfiles-loader" = { block = '''
+if [ -r "$HOME/.config/shell/loader.bash" ]; then
+    . "$HOME/.config/shell/loader.bash"
+fi
+''' }
+
+# The loader files. symlink-each links every file but leaves the directory
+# itself alone, so host.bash and local.bash can sit beside them untracked.
+"~/.config/shell" = { source = "shell", mode = "symlink-each", variants = [{ os = "linux" }] }

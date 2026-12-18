@@ -1,0 +1,19 @@
+# powershell component (Windows, PowerShell 7): loader under ~/.config/powershell,
+# one guarded block in the real $PROFILE.
+# Select it with `env = ["powershell"]` in ~/.config/mise/miserc.local.toml.
+
+[dotfiles]
+# Copy mode: Windows cannot always create links without Developer Mode or
+# elevation, and a plain copy cannot dangle. Re-apply to refresh. Files you add
+# yourself (host.ps1, local.ps1) are left alone. Files deleted from the source
+# are not deleted from the target.
+"~/.config/powershell" = { source = "config", mode = "copy" }
+
+# mise cannot edit $PROFILE directly: a dotfile target must be a fixed path, and
+# the PowerShell 7 profile lives in the Documents folder, which OneDrive may
+# have moved. This script asks Windows for the real Documents folder and adds
+# the guarded block there. It runs in Windows PowerShell 5.1 (always installed),
+# so it works even when pwsh is not on PATH. It is safe to run again.
+[bootstrap.hooks.post-dotfiles]
+description = "Add the load-dotfiles block to the PowerShell 7 profile"
+run_windows = 'powershell.exe -NoProfile -ExecutionPolicy Bypass -File "{{ config_root }}/install-profile.ps1"'
